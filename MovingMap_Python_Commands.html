@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovingMapMFC2 — Python Command Reference</title>
+<style>
+  :root {
+    --bg:      #1a1d23;
+    --bg2:     #21252e;
+    --bg3:     #2a2f3a;
+    --sidebar: #16191f;
+    --accent:  #5b9bd5;
+    --green:   #4ec994;
+    --amber:   #f0a500;
+    --red:     #e05a5a;
+    --purple:  #9b7fd4;
+    --text:    #d4dae6;
+    --text2:   #8b93a4;
+    --border:  #2e3340;
+    --mono:    'Consolas','Courier New',monospace;
+    --sans:    'Segoe UI',system-ui,sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans);
+         font-size: 14px; line-height: 1.7; display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  #sidebar { width: 220px; min-width: 220px; background: var(--sidebar);
+             border-right: 1px solid var(--border); position: fixed;
+             top: 0; left: 0; bottom: 0; overflow-y: auto; z-index: 100; }
+  #sidebar-header { padding: 18px 16px 14px; border-bottom: 1px solid var(--border); }
+  #sidebar-header .title { font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+                            text-transform: uppercase; color: var(--accent); }
+  #sidebar-header .sub { font-size: 11px; color: var(--text2); margin-top: 3px; }
+  .nav-section { padding: 12px 0 4px; }
+  .nav-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+                        text-transform: uppercase; color: var(--text2); padding: 0 16px 6px; }
+  .nav-item { display: block; padding: 6px 16px; color: var(--text2); text-decoration: none;
+              font-size: 13px; border-left: 2px solid transparent; transition: all 0.15s; }
+  .nav-item:hover, .nav-item.active { color: var(--text); background: var(--bg3);
+                                       border-left-color: var(--accent); }
+  .nav-item .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+                   margin-right: 7px; vertical-align: middle; margin-bottom: 1px; }
+
+  /* ── Main ── */
+  #main { margin-left: 220px; flex: 1; max-width: 960px; padding: 40px 48px; }
+  .page-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .page-sub { color: var(--text2); font-size: 14px; margin-bottom: 36px;
+              padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  h2 { font-size: 18px; font-weight: 700; color: var(--accent); margin: 40px 0 16px;
+       padding-bottom: 8px; border-bottom: 1px solid var(--border); scroll-margin-top: 20px; }
+  h3 { font-size: 13px; font-weight: 700; color: var(--text); margin: 20px 0 8px; }
+  p { margin-bottom: 12px; color: var(--text); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Code blocks ── */
+  .cmd-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 10px 0 18px;
+    position: relative;
+  }
+  .cmd-block pre {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: #c3e88d;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .cmd-block .cmd-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+  .cmd-block.overnight { border-left-color: var(--amber); }
+  .cmd-block.overnight pre { color: #ffd580; }
+  .cmd-block.check { border-left-color: var(--green); }
+  .cmd-block.check pre { color: #a8e6c0; }
+  .cmd-block.danger { border-left-color: var(--red); }
+
+  code { font-family: var(--mono); font-size: 12.5px; background: var(--bg3);
+         color: #a8d4f5; padding: 1px 5px; border-radius: 3px; }
+
+  /* ── Cards ── */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+          padding: 14px 18px; margin: 10px 0; }
+  .card-blue   { border-left: 3px solid var(--accent); }
+  .card-amber  { border-left: 3px solid var(--amber); }
+  .card-green  { border-left: 3px solid var(--green); }
+  .card-red    { border-left: 3px solid var(--red); }
+  .card-title  { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .card p      { font-size: 13px; margin-bottom: 4px; color: var(--text2); }
+
+  /* ── Tables ── */
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 13px; }
+  th { background: var(--bg3); color: var(--accent); font-weight: 700; text-align: left;
+       padding: 8px 12px; border-bottom: 2px solid var(--border);
+       font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: var(--bg2); }
+  td code { font-size: 11.5px; }
+
+  /* ── Tags ── */
+  .tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+         text-transform: uppercase; padding: 2px 7px; border-radius: 3px; margin-right: 4px; }
+  .tag-overnight { background: #2a2010; color: var(--amber); }
+  .tag-quick     { background: #1a2e40; color: var(--accent); }
+  .tag-check     { background: #1e3a2a; color: var(--green); }
+  .tag-once      { background: #2a1a30; color: var(--purple); }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div class="title">MovingMapMFC2</div>
+    <div class="sub">Python Command Reference</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" href="#overview"><span class="dot" style="background:var(--accent)"></span>Setup</a>
+    <a class="nav-item" href="#paths"><span class="dot" style="background:var(--accent)"></span>Paths</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Tile Downloads</div>
+    <a class="nav-item" href="#osm"><span class="dot" style="background:var(--amber)"></span>OSM Tiles</a>
+    <a class="nav-item" href="#aip"><span class="dot" style="background:var(--amber)"></span>OpenAIP Tiles</a>
+    <a class="nav-item" href="#stadia"><span class="dot" style="background:var(--amber)"></span>Stadia Topo</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Data Downloads</div>
+    <a class="nav-item" href="#terrain"><span class="dot" style="background:var(--green)"></span>Terrain SRTM</a>
+    <a class="nav-item" href="#runways"><span class="dot" style="background:var(--green)"></span>Runways</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Checks & Counts</div>
+    <a class="nav-item" href="#checks"><span class="dot" style="background:var(--green)"></span>Tile Counts</a>
+    <a class="nav-item" href="#terrain-check"><span class="dot" style="background:var(--green)"></span>Terrain Check</a>
+    <a class="nav-item" href="#csv-check"><span class="dot" style="background:var(--green)"></span>CSV Check</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Schedule</div>
+    <a class="nav-item" href="#schedule"><span class="dot" style="background:var(--purple)"></span>Run Order</a>
+  </div>
+</nav>
+
+<main id="main">
+  <div class="page-title">MovingMapMFC2</div>
+  <div class="page-sub">Python Download & Database Command Reference · Wales/Oxford FTD Area</div>
+
+  <!-- OVERVIEW -->
+  <h2 id="overview">Setup</h2>
+  <p>All scripts run from the project scripts directory. Python 3.8+ required. No virtual environment needed — all dependencies are standard library plus <code>requests</code>.</p>
+
+  <div class="cmd-block check">
+    <div class="cmd-label">Install dependency</div>
+    <pre>pip install requests</pre>
+  </div>
+
+  <table>
+    <tr><th>Tag</th><th>Meaning</th></tr>
+    <tr><td><span class="tag tag-overnight">Overnight</span></td><td>Long-running — start before leaving, check next morning</td></tr>
+    <tr><td><span class="tag tag-quick">Quick</span></td><td>Completes in minutes</td></tr>
+    <tr><td><span class="tag tag-check">Check</span></td><td>Read-only verification — no downloads</td></tr>
+    <tr><td><span class="tag tag-once">Run Once</span></td><td>Only needed when setting up or refreshing data</td></tr>
+  </table>
+
+  <!-- PATHS -->
+  <h2 id="paths">Key Paths</h2>
+  <table>
+    <tr><th>Item</th><th>Path</th></tr>
+    <tr><td>Project root</td><td><code>C:\$imProjects\MovingMapMFC2\</code></td></tr>
+    <tr><td>Runtime data</td><td><code>C:\$imProjects\MovingMapMFC2\x64\Debug\</code></td></tr>
+    <tr><td>OSM tiles</td><td><code>x64\Debug\tiles\osm\{z}\{x}\{y}.png</code></td></tr>
+    <tr><td>AIP tiles</td><td><code>x64\Debug\tiles\aip\{z}\{x}\{y}.png</code></td></tr>
+    <tr><td>Topo tiles</td><td><code>x64\Debug\tiles\topo\{z}\{x}\{y}.png</code></td></tr>
+    <tr><td>Terrain bin</td><td><code>x64\Debug\WalesOxford_Terrain.bin</code></td></tr>
+    <tr><td>X-Plane apt.dat</td><td><code>C:\X-Plane 12\Global Scenery\Global Airports\Earth nav data\apt.dat</code></td></tr>
+  </table>
+
+  <div class="card card-blue">
+    <div class="card-title">Bounding Boxes</div>
+    <p><strong>Full UK:</strong> lat 48.5–62.0, lon -11.0 to 3.0</p>
+    <p><strong>Wales/Oxford:</strong> lat 51.0–53.5, lon -5.5 to -1.0</p>
+  </div>
+
+  <hr>
+
+  <!-- OSM TILES -->
+  <h2 id="osm">OSM Tile Downloads</h2>
+  <span class="tag tag-overnight">Overnight</span>
+
+  <h3>Full UK — Z7 to Z11 (base coverage)</h3>
+  <div class="card card-amber">
+    <p>~48k tiles. Takes 2–4 hours at 0.1s delay. Run once then rarely needed again.</p>
+  </div>
+  <div class="cmd-block overnight">
+    <div class="cmd-label">Full UK Z7–Z11</div>
+    <pre>python download_osm.py ^
+  --out-dir "C:\$imProjects\MovingMapMFC2\x64\Debug\tiles\osm" ^
+  --lat-min 48.5 --lat-max 62.0 ^
+  --lon-min -11.0 --lon-max 3.0 ^
+  --zoom-min 7 --zoom-max 11 ^
+  --delay 0.1</pre>
+  </div>
+
+  <h3>Wales/Oxford — Z12 to Z15 (detail area)</h3>
+  <div class="card card-amber">
+    <p>~220k tiles at Z12–Z15. Takes 6–10 hours. Run overnight.</p>
+  </div>
+  <div class="cmd-block overnight">
+    <div class="cmd-label">Wales/Oxford detail Z12–Z15</div>
+    <pre>python download_osm.py ^
+  --out-dir "C:\$imProjects\MovingMapMFC2\x64\Debug\tiles\osm" ^
+  --lat-min 51.0 --lat-max 53.5 ^
+  --lon-min -5.5 --lon-max -1.0 ^
+  --zoom-min 12 --zoom-max 15 ^
+  --delay 0.05</pre>
+  </div>
+
+  <h3>Full UK — Z12 to Z13 (extended coverage)</h3>
+  <div class="card card-amber">
+    <p>~220k tiles. Run overnight. Fills in the blue tiles outside Wales/Oxford at mid zoom.</p>
+  </div>
+  <div class="cmd-block overnight">
+    <div class="cmd-label">Full UK Z12–Z13</div>
+    <pre>python download_osm.py ^
+  --out-dir "C:\$imProjects\MovingMapMFC2\x64\Debug\tiles\osm" ^
+  --lat-min 48.5 --lat-max 62.0 ^
+  --lon-min -11.0 --lon-max 3.0 ^
+  --zoom-min 12 --zoom-max 13 ^
+  --delay 0.1</pre>
+  </div>
+
+  <div class="card card-red">
+    <div class="card-title">OSM Usage Policy</div>
+    <p>Minimum 0.1s delay between requests. Valid User-Agent required (set in script). Do not run multiple instances simultaneously.</p>
+    <p>See: <a href="https://operations.osmfoundation.org/policies/tiles/" target="_blank">operations.osmfoundation.org/policies/tiles/</a></p>
+  </div>
+
+  <hr>
+
+  <!-- OPENAIP TILES -->
+  <h2 id="aip">OpenAIP Aviation Tile Downloads</h2>
+  <span class="tag tag-quick">Quick</span> <span class="tag tag-once">Run Once</span>
+
+  <div class="card card-blue">
+    <p>Free API key from <a href="https://www.openaip.net" target="_blank">openaip.net</a>. Max zoom Z14. Transparent PNG overlay tiles. Wales/Oxford area only.</p>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-label">OpenAIP Aviation tiles — Wales/Oxford Z7–Z14</div>
+    <pre>python download_openaip.py ^
+  --api-key YOUR_OPENAIP_KEY ^
+  --out-dir "C:\$imProjects\MovingMapMFC2\x64\Debug\tiles\aip" ^
+  --lat-min 51.0 --lat-max 53.5 ^
+  --lon-min -5.5 --lon-max -1.0 ^
+  --zoom-min 7 --zoom-max 14</pre>
+  </div>
+
+  <hr>
+
+  <!-- STADIA TOPO -->
+  <h2 id="stadia">Stadia Stamen Terrain Tile Downloads</h2>
+  <span class="tag tag-quick">Quick</span> <span class="tag tag-once">Run Once</span>
+
+  <div class="card card-blue">
+    <p>Free API key from <a href="https://stadiamaps.com" target="_blank">stadiamaps.com</a>. Free tier: 200,000 requests/month. Clean topographic style — ideal VFR base layer.</p>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-label">Stadia Terrain tiles — Wales/Oxford Z7–Z14</div>
+    <pre>python download_stadia.py ^
+  --api-key YOUR_STADIA_KEY ^
+  --out-dir "C:\$imProjects\MovingMapMFC2\x64\Debug\tiles\topo" ^
+  --lat-min 51.0 --lat-max 53.5 ^
+  --lon-min -5.5 --lon-max -1.0 ^
+  --zoom-min 7 --zoom-max 14</pre>
+  </div>
+
+  <hr>
+
+  <!-- TERRAIN -->
+  <h2 id="terrain">Terrain / SRTM Downloads</h2>
+  <span class="tag tag-overnight">Overnight</span>
+
+  <div class="card card-blue">
+    <p>Uses <a href="https://api.opentopodata.org" target="_blank">api.opentopodata.org</a> — free, no API key. Rate limited to 1 request/second. Batches 100 points per request.</p>
+  </div>
+
+  <h3>Current resolution — 0.005° (~550m) — DONE</h3>
+  <div class="cmd-block check">
+    <div class="cmd-label">Already downloaded — for reference only</div>
+    <pre>python download_terrain.py ^
+  --lat-min 51.0 --lat-max 53.5 ^
+  --lon-min -5.5 --lon-max -1.0 ^
+  --grid 0.005 ^
+  --output "C:\$imProjects\MovingMapMFC2\x64\Debug\WalesOxford_Terrain.bin"</pre>
+  </div>
+
+  <h3>Upgrade to 0.003° (~330m) — recommended</h3>
+  <div class="card card-amber">
+    <p>~23.9MB output. Takes ~4 hours. After download update <code>GRID_DEG</code> in <code>TerrainSampler.h</code> to <code>0.003</code>.</p>
+  </div>
+  <div class="cmd-block overnight">
+    <div class="cmd-label">High resolution terrain — run overnight</div>
+    <pre>python download_terrain.py ^
+  --lat-min 51.0 --lat-max 53.5 ^
+  --lon-min -5.5 --lon-max -1.0 ^
+  --grid 0.003 ^
+  --output "C:\$imProjects\MovingMapMFC2\x64\Debug\WalesOxford_Terrain_330m.bin"</pre>
+  </div>
+
+  <table>
+    <tr><th>Grid</th><th>Resolution</th><th>Est. Time</th><th>File Size</th><th>Status</th></tr>
+    <tr><td><code>0.005</code></td><td>~550m</td><td>~83 min</td><td>8.6 MB</td><td style="color:var(--green)">✓ Done</td></tr>
+    <tr><td><code>0.004</code></td><td>~440m</td><td>~129 min</td><td>13.4 MB</td><td style="color:var(--text2)">—</td></tr>
+    <tr><td><code>0.003</code></td><td>~330m</td><td>~230 min</td><td>23.9 MB</td><td style="color:var(--amber)">Recommended</td></tr>
+    <tr><td><code>0.002</code></td><td>~220m</td><td>~516 min</td><td>53.7 MB</td><td style="color:var(--text2)">—</td></tr>
+  </table>
+
+  <hr>
+
+  <!-- RUNWAYS -->
+  <h2 id="runways">Runway Extraction from X-Plane apt.dat</h2>
+  <span class="tag tag-quick">Quick</span> <span class="tag tag-once">Run Once</span>
+
+  <div class="card card-blue">
+    <p>Extracts UK runway threshold positions and headings from X-Plane 12. Produces <code>runways.csv</code> used by <code>AviationDb::LoadRunways()</code> for extended centreline cones.</p>
+  </div>
+
+  <div class="cmd-block">
+    <div class="cmd-label">Extract UK runways from X-Plane 12 apt.dat</div>
+    <pre>python extract_runways.py ^
+  --apt "C:\X-Plane 12\Global Scenery\Global Airports\Earth nav data\apt.dat" ^
+  --out "C:\$imProjects\MovingMapMFC2\x64\Debug\runways.csv" ^
+  --lat-min 49.0 --lat-max 61.0 ^
+  --lon-min -9.0 --lon-max 2.5</pre>
+  </div>
+
+  <hr>
+
+  <!-- CHECKS -->
+  <h2 id="checks">Tile Count Checks</h2>
+  <span class="tag tag-check">Check</span>
+
+  <h3>Count all tiles by layer and zoom</h3>
+  <div class="cmd-block check">
+    <div class="cmd-label">Count tiles in all layer folders</div>
+    <pre>python -c "
+import os
+base = r'C:\$imProjects\MovingMapMFC2\x64\Debug\tiles'
+for layer in ['osm','aip','topo']:
+    total = 0
+    zooms = {}
+    path = os.path.join(base, layer)
+    if not os.path.exists(path):
+        print(f'{layer}: folder not found')
+        continue
+    for z in os.listdir(path):
+        zpath = os.path.join(path, z)
+        if os.path.isdir(zpath):
+            n = sum(len(files) for _,_,files in os.walk(zpath))
+            zooms[int(z)] = n
+            total += n
+    print(f'{layer}: {total:,} tiles total')
+    for z in sorted(zooms):
+        print(f'  Z{z}: {zooms[z]:,}')
+"</pre>
+  </div>
+
+  <h3>Check for missing tiles in a zoom range</h3>
+  <div class="cmd-block check">
+    <div class="cmd-label">Find missing OSM tiles in Wales/Oxford Z12–Z14</div>
+    <pre>python -c "
+import os, math
+
+def lat_lon_to_tile(lat, lon, z):
+    n = 2**z
+    x = int((lon + 180) / 360 * n)
+    lat_r = math.radians(lat)
+    y = int((1 - math.log(math.tan(lat_r) + 1/math.cos(lat_r)) / math.pi) / 2 * n)
+    return x, y
+
+base   = r'C:\$imProjects\MovingMapMFC2\x64\Debug\tiles\osm'
+lat_min, lat_max = 51.0, 53.5
+lon_min, lon_max = -5.5, -1.0
+
+for z in range(12, 15):
+    x0,y1 = lat_lon_to_tile(lat_max, lon_min, z)
+    x1,y0 = lat_lon_to_tile(lat_min, lon_max, z)
+    missing = 0
+    for x in range(x0, x1+1):
+        for y in range(y0, y1+1):
+            p = os.path.join(base, str(z), str(x), f'{y}.png')
+            if not os.path.exists(p):
+                missing += 1
+    total = (x1-x0+1)*(y1-y0+1)
+    print(f'Z{z}: {total-missing}/{total} present, {missing} missing')
+"</pre>
+  </div>
+
+  <hr>
+
+  <!-- TERRAIN CHECK -->
+  <h2 id="terrain-check">Terrain File Check</h2>
+  <span class="tag tag-check">Check</span>
+
+  <div class="cmd-block check">
+    <div class="cmd-label">Verify terrain binary file header and record count</div>
+    <pre>python -c "
+import struct, os
+
+path = r'C:\$imProjects\MovingMapMFC2\x64\Debug\WalesOxford_Terrain.bin'
+size = os.path.getsize(path)
+
+with open(path, 'rb') as f:
+    magic   = struct.unpack('I', f.read(4))[0]
+    version = struct.unpack('I', f.read(4))[0]
+    count   = struct.unpack('I', f.read(4))[0]
+
+expected_size = 12 + count * 20
+print(f'Magic:    0x{magic:08X}  (expect 0x54455252)')
+print(f'Version:  {version}')
+print(f'Records:  {count:,}')
+print(f'FileSize: {size:,} bytes  (expect {expected_size:,})')
+print(f'OK: {magic == 0x54455252 and size == expected_size}')
+"</pre>
+  </div>
+
+  <div class="cmd-block check">
+    <div class="cmd-label">Print min/max elevation in terrain file</div>
+    <pre>python -c "
+import struct
+
+path = r'C:\$imProjects\MovingMapMFC2\x64\Debug\WalesOxford_Terrain.bin'
+with open(path, 'rb') as f:
+    f.read(12)  # skip header
+    elev = []
+    while True:
+        chunk = f.read(20)
+        if len(chunk) < 20: break
+        lat, lon, e = struct.unpack('ddf', chunk)
+        elev.append(e)
+
+print(f'Points:   {len(elev):,}')
+print(f'Min elev: {min(elev):.1f}m  ({min(elev)*3.281:.0f}ft)')
+print(f'Max elev: {max(elev):.1f}m  ({max(elev)*3.281:.0f}ft)')
+"</pre>
+  </div>
+
+  <hr>
+
+  <!-- CSV CHECK -->
+  <h2 id="csv-check">Aviation CSV Checks</h2>
+  <span class="tag tag-check">Check</span>
+
+  <div class="cmd-block check">
+    <div class="cmd-label">Check navaids.csv and airports.csv record counts</div>
+    <pre>python -c "
+import csv, os
+
+base = r'C:\$imProjects\MovingMapMFC2\x64\Debug'
+for fname in ['navaids.csv', 'airports.csv', 'runways.csv']:
+    path = os.path.join(base, fname)
+    if not os.path.exists(path):
+        print(f'{fname}: NOT FOUND')
+        continue
+    with open(path) as f:
+        rows = list(csv.reader(f))
+    data = [r for r in rows if r and not r[0].startswith('#')]
+    print(f'{fname}: {len(data)} records')
+"</pre>
+  </div>
+
+  <div class="cmd-block check">
+    <div class="cmd-label">Check airspace GeoJSON files</div>
+    <pre>python -c "
+import os, json
+
+path = r'C:\$imProjects\MovingMapMFC2\x64\Debug\airspace'
+if not os.path.exists(path):
+    print('airspace folder not found')
+else:
+    total = 0
+    for f in os.listdir(path):
+        if f.endswith('.geojson'):
+            fp = os.path.join(path, f)
+            with open(fp) as fh:
+                data = json.load(fh)
+            n = len(data.get('features', []))
+            total += n
+            print(f'{f}: {n} features')
+    print(f'Total airspaces: {total}')
+"</pre>
+  </div>
+
+  <div class="cmd-block check">
+    <div class="cmd-label">Check airways.geojson</div>
+    <pre>python -c "
+import json, os
+
+path = r'C:\$imProjects\MovingMapMFC2\x64\Debug\airways.geojson'
+if not os.path.exists(path):
+    print('airways.geojson NOT FOUND')
+else:
+    with open(path) as f:
+        data = json.load(f)
+    n = len(data.get('features', []))
+    print(f'airways.geojson: {n} airways')
+"</pre>
+  </div>
+
+  <hr>
+
+  <!-- SCHEDULE -->
+  <h2 id="schedule">Recommended Run Order</h2>
+
+  <div class="card card-green">
+    <div class="card-title">First Time Setup (run in this order)</div>
+    <p>1. <strong>Extract runways</strong> — quick, needed before building</p>
+    <p>2. <strong>OSM Z7–Z11 full UK</strong> — 2–4 hours</p>
+    <p>3. <strong>OpenAIP tiles</strong> — quick</p>
+    <p>4. <strong>Stadia Topo tiles</strong> — quick</p>
+    <p>5. <strong>Terrain 0.005°</strong> — 83 minutes</p>
+    <p>6. <strong>Run checks</strong> — verify all counts look right</p>
+  </div>
+
+  <div class="card card-amber">
+    <div class="card-title">Overnight Queue (run before leaving)</div>
+    <p>1. <strong>OSM Z12–Z13 full UK</strong> — fills mid-zoom blue tiles (~8 hours)</p>
+    <p>2. <strong>OSM Z12–Z15 Wales/Oxford</strong> — detail tiles (~6 hours)</p>
+    <p>3. <strong>Terrain 0.003°</strong> — resolution upgrade (~4 hours)</p>
+    <p>After terrain upgrade: change <code>GRID_DEG = 0.003</code> in <code>TerrainSampler.h</code> and rebuild.</p>
+  </div>
+
+  <div class="card card-blue">
+    <div class="card-title">Periodic Refresh</div>
+    <p>Airspace data changes with each AIRAC cycle (28 days). Re-download OpenAIP GeoJSON files and re-run the OpenAIP tile download every 1–3 months to stay current.</p>
+    <p>OSM tiles rarely need refreshing once downloaded.</p>
+  </div>
+
+</main>
+
+<script>
+  const sections = document.querySelectorAll('[id]');
+  const navItems = document.querySelectorAll('.nav-item');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navItems.forEach(item => {
+          item.classList.remove('active');
+          if (item.getAttribute('href') === '#' + entry.target.id)
+            item.classList.add('active');
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

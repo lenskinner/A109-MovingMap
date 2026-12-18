@@ -1,0 +1,12 @@
+.vs/
+Debug/
+Release/
+x64/Debug/*.exe
+x64/Release/
+x64/Debug/tiles/
+*.bin
+*.aps
+*.ncb
+*.opt
+*.user
+AIP Keys.txt

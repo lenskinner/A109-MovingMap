@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AW109E FTD Moving Map — Programmer's Reference</title>
+<style>
+  :root {
+    --bg:        #1a1d23;
+    --bg2:       #21252e;
+    --bg3:       #2a2f3a;
+    --sidebar:   #16191f;
+    --accent:    #5b9bd5;
+    --accent2:   #4a8bc4;
+    --green:     #4ec994;
+    --amber:     #f0a500;
+    --red:       #e05a5a;
+    --purple:    #9b7fd4;
+    --text:      #d4dae6;
+    --text2:     #8b93a4;
+    --border:    #2e3340;
+    --mono:      'Consolas', 'Courier New', monospace;
+    --sans:      'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  #sidebar-header {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #sidebar-header .title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  #sidebar-header .sub {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 3px;
+  }
+
+  .nav-section {
+    padding: 12px 0 4px;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text2);
+    padding: 0 16px 6px;
+  }
+
+  .nav-item {
+    display: block;
+    padding: 6px 16px;
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 13px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .nav-item:hover, .nav-item.active {
+    color: var(--text);
+    background: var(--bg3);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-right: 7px;
+    vertical-align: middle;
+    margin-bottom: 1px;
+  }
+
+  /* ── Main content ── */
+  #main {
+    margin-left: 220px;
+    flex: 1;
+    max-width: 960px;
+    padding: 40px 48px;
+  }
+
+  /* ── Section headings ── */
+  .page-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .page-sub {
+    color: var(--text2);
+    font-size: 14px;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 40px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 20px;
+  }
+
+  h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 20px 0 10px;
+    scroll-margin-top: 20px;
+  }
+
+  p { margin-bottom: 12px; color: var(--text); }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Code ── */
+  code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--bg3);
+    color: #a8d4f5;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  pre {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 12px 0 18px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+
+  pre .kw  { color: #c792ea; }
+  pre .fn  { color: #82aaff; }
+  pre .str { color: #c3e88d; }
+  pre .cm  { color: #546e7a; font-style: italic; }
+  pre .num { color: #f78c6c; }
+  pre .typ { color: #ffcb6b; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .card p { margin-bottom: 6px; font-size: 13px; }
+
+  /* Coloured left-border cards */
+  .card-green  { border-left: 3px solid var(--green); }
+  .card-amber  { border-left: 3px solid var(--amber); }
+  .card-red    { border-left: 3px solid var(--red); }
+  .card-blue   { border-left: 3px solid var(--accent); }
+  .card-purple { border-left: 3px solid var(--purple); }
+
+  /* ── File cards ── */
+  .file-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0 20px;
+  }
+
+  .file-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+
+  .file-card .fname {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .file-card .ftype {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  .file-card p { font-size: 12px; color: var(--text2); margin: 0; }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 20px;
+    font-size: 13px;
+  }
+
+  th {
+    background: var(--bg3);
+    color: var(--accent);
+    font-weight: 700;
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 2px solid var(--border);
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  tr:hover td { background: var(--bg2); }
+
+  td code { font-size: 11.5px; }
+
+  /* ── Tags ── */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-right: 4px;
+  }
+
+  .tag-py     { background: #1e3a2a; color: var(--green); }
+  .tag-cpp    { background: #1a2e40; color: var(--accent); }
+  .tag-data   { background: #2a2010; color: var(--amber); }
+  .tag-web    { background: #2a1a30; color: var(--purple); }
+  .tag-perf   { background: #2a1a1a; color: var(--red); }
+
+  /* ── Link list ── */
+  .link-list { list-style: none; margin: 10px 0; }
+  .link-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .link-list li:last-child { border-bottom: none; }
+  .link-list .link-desc { color: var(--text2); font-size: 12px; margin-top: 2px; }
+
+  /* ── Performance items ── */
+  .perf-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 8px 0;
+  }
+
+  .perf-item .pi-title {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .perf-item .pi-fix {
+    color: var(--green);
+    font-size: 12px;
+    margin-top: 6px;
+  }
+
+  .perf-item p { font-size: 12px; margin: 0; color: var(--text2); }
+
+  /* ── Section divider ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 30px 0; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div class="title">AW109E FTD</div>
+    <div class="sub">Moving Map Reference</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" href="#overview"><span class="dot" style="background:var(--accent)"></span>Project Overview</a>
+    <a class="nav-item" href="#architecture"><span class="dot" style="background:var(--accent)"></span>Architecture</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">C++ Source Files</div>
+    <a class="nav-item" href="#tilecache"><span class="dot" style="background:var(--green)"></span>TileCache</a>
+    <a class="nav-item" href="#mapview"><span class="dot" style="background:var(--green)"></span>MapView</a>
+    <a class="nav-item" href="#aviationdata"><span class="dot" style="background:var(--green)"></span>AviationData</a>
+    <a class="nav-item" href="#airspace"><span class="dot" style="background:var(--green)"></span>Airspace</a>
+    <a class="nav-item" href="#airways"><span class="dot" style="background:var(--green)"></span>Airways</a>
+    <a class="nav-item" href="#terrain"><span class="dot" style="background:var(--green)"></span>TerrainSampler</a>
+    <a class="nav-item" href="#flightplan"><span class="dot" style="background:var(--green)"></span>FlightPlan</a>
+    <a class="nav-item" href="#dialog"><span class="dot" style="background:var(--green)"></span>MovingMapMFC2Dlg</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Python Tools</div>
+    <a class="nav-item" href="#py-osm"><span class="dot" style="background:var(--amber)"></span>download_osm.py</a>
+    <a class="nav-item" href="#py-aip"><span class="dot" style="background:var(--amber)"></span>download_openaip.py</a>
+    <a class="nav-item" href="#py-stadia"><span class="dot" style="background:var(--amber)"></span>download_stadia.py</a>
+    <a class="nav-item" href="#py-terrain"><span class="dot" style="background:var(--amber)"></span>download_terrain.py</a>
+    <a class="nav-item" href="#py-runways"><span class="dot" style="background:var(--amber)"></span>extract_runways.py</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Data Sources</div>
+    <a class="nav-item" href="#data-tiles"><span class="dot" style="background:var(--purple)"></span>Map Tiles</a>
+    <a class="nav-item" href="#data-aviation"><span class="dot" style="background:var(--purple)"></span>Aviation Data</a>
+    <a class="nav-item" href="#data-terrain"><span class="dot" style="background:var(--purple)"></span>Terrain / SRTM</a>
+    <a class="nav-item" href="#data-xplane"><span class="dot" style="background:var(--purple)"></span>X-Plane apt.dat</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Data Files</div>
+    <a class="nav-item" href="#datafiles"><span class="dot" style="background:var(--amber)"></span>CSV / Binary Files</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Performance</div>
+    <a class="nav-item" href="#perf"><span class="dot" style="background:var(--red)"></span>Known Bottlenecks</a>
+    <a class="nav-item" href="#perf-recs"><span class="dot" style="background:var(--red)"></span>Recommendations</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Map Layers</div>
+    <a class="nav-item" href="#layers"><span class="dot" style="background:var(--accent)"></span>Layer System</a>
+    <a class="nav-item" href="#overlays"><span class="dot" style="background:var(--accent)"></span>Overlay System</a>
+  </div>
+</nav>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<main id="main">
+
+  <!-- OVERVIEW -->
+  <div id="overview">
+    <div class="page-title">AW109E FTD Moving Map</div>
+    <div class="page-sub">Programmer's Reference Guide — C++ MFC / Win32 · Visual Studio 2022 · Windows 11</div>
+
+    <p>This document covers the complete architecture of the AW109E Flight Training Device moving map application. It is a Win32 MFC application using GDI+ for rendering, with a preloaded offline tile cache, aviation overlays, airspace, airways, terrain TAWS, and flight plan display.</p>
+
+    <div class="card card-blue">
+      <div class="card-title">Project Location</div>
+      <p><code>C:\$imProjects\MovingMapMFC2\</code></p>
+      <p>Build output: <code>x64\Debug\</code> — all runtime data files (tiles, CSVs, terrain bin) are placed alongside the EXE in this directory.</p>
+    </div>
+
+    <h3>Key Technologies</h3>
+    <table>
+      <tr><th>Technology</th><th>Purpose</th></tr>
+      <tr><td>MFC CDialog</td><td>Main application window and toolbar hosting</td></tr>
+      <tr><td>GDI+ (gdiplus)</td><td>All 2D rendering — tiles, overlays, symbols, text</td></tr>
+      <tr><td>std::thread (detach)</td><td>Background tile loading — 8 drain threads + 16 on-demand threads</td></tr>
+      <tr><td>CRITICAL_SECTION</td><td>Thread-safe access to tile cache slot vector and index maps</td></tr>
+      <tr><td>PNG tiles (256×256)</td><td>Standard XYZ slippy map format</td></tr>
+      <tr><td>Python 3</td><td>Data download and extraction scripts (offline, run once)</td></tr>
+    </table>
+  </div>
+
+  <!-- ARCHITECTURE -->
+  <h2 id="architecture">Architecture</h2>
+
+  <p>The application is a single MFC dialog (<code>CMovingMapMFC2Dlg</code>) that hosts a <code>MapView</code> child window filling the client area. All rendering is done in <code>MapView</code> using double-buffered GDI+.</p>
+
+  <div class="card card-blue">
+    <div class="card-title">Startup Sequence</div>
+    <p>1. <code>OnInitDialog</code> — creates MapView, loads all aviation/terrain data</p>
+    <p>2. <code>TileCache::Preload()</code> × 6 — registers all tile slots in memory (fast, no I/O)</p>
+    <p>3. <code>TileCache::WaitForDrain()</code> — blocks until all 8 drain threads have loaded tiles from disk (~60–90 seconds for ~250k tiles)</p>
+    <p>4. Window becomes visible — app is fully loaded, no pending tiles at startup</p>
+  </div>
+
+  <pre><code><span class="cm">// Startup tile loading — OnInitDialog</span>
+cache.<span class="fn">Preload</span>(MapLayer::Street,    <span class="num">7</span>, <span class="num">11</span>, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX);
+cache.<span class="fn">Preload</span>(MapLayer::Street,   <span class="num">12</span>, <span class="num">15</span>, <span class="num">51.0</span>, <span class="num">53.5</span>, <span class="num">-5.5</span>, <span class="num">-1.0</span>);
+cache.<span class="fn">Preload</span>(MapLayer::Satellite, <span class="num">7</span>, <span class="num">11</span>, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX);
+cache.<span class="fn">Preload</span>(MapLayer::Aero,      <span class="num">7</span>, <span class="num">10</span>, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX);
+cache.<span class="fn">Preload</span>(MapLayer::Aviation,  <span class="num">7</span>, <span class="num">14</span>, <span class="num">51.0</span>, <span class="num">53.5</span>, <span class="num">-5.5</span>, <span class="num">-1.0</span>);
+cache.<span class="fn">Preload</span>(MapLayer::Topo,      <span class="num">7</span>, <span class="num">14</span>, <span class="num">51.0</span>, <span class="num">53.5</span>, <span class="num">-5.5</span>, <span class="num">-1.0</span>);
+cache.<span class="fn">WaitForDrain</span>();  <span class="cm">// blocks ~60-90s</span></code></pre>
+
+  <!-- TILECACHE -->
+  <h2 id="tilecache">TileCache.h / TileCache.cpp</h2>
+  <span class="tag tag-cpp">C++</span>
+
+  <p>Thread-safe offline tile cache. Tiles are keyed by <code>{layer, z, x, y}</code> and stored in a flat <code>vector&lt;TileSlot&gt;</code>. Slot indices never change after insertion, enabling lock-free read after initial registration.</p>
+
+  <h3>Key Types</h3>
+  <table>
+    <tr><th>Type</th><th>Description</th></tr>
+    <tr><td><code>MapLayer</code></td><td>Enum: Street, Satellite, Aero, Aviation, Topo</td></tr>
+    <tr><td><code>TileKey</code></td><td>Struct: layer + z + x + y, used as hash map key</td></tr>
+    <tr><td><code>TileSlot</code></td><td>Struct: TileState + Gdiplus::Bitmap*</td></tr>
+    <tr><td><code>TileState</code></td><td>Enum: Pending, Ready, Missing, Error</td></tr>
+  </table>
+
+  <h3>Public Methods</h3>
+  <table>
+    <tr><th>Method</th><th>Description</th></tr>
+    <tr><td><code>Preload(layer, zMin, zMax, bbox)</code></td><td>Registers all tile slots for a region. No I/O — just inserts into index. Kicks 8 drain threads.</td></tr>
+    <tr><td><code>WaitForDrain()</code></td><td>Blocks calling thread (UI thread) until all drain threads finish. Call after all Preload() calls.</td></tr>
+    <tr><td><code>Request(layer, z, x, y)</code></td><td>Called per-frame by renderer. Returns {state, bmp}. On cache miss, fires a LoadOnDemand thread immediately.</td></tr>
+    <tr><td><code>ReadyCount()</code></td><td>Number of slots that have finished loading (Ready + Missing + Error).</td></tr>
+    <tr><td><code>TotalQueued()</code></td><td>Total slots registered by all Preload() calls.</td></tr>
+  </table>
+
+  <h3>Thread Pools</h3>
+  <div class="card card-amber">
+    <div class="card-title">Two separate thread pools</div>
+    <p><strong>Drain pool</strong> (<code>MAX_ACTIVE_DL = 8</code>) — drains preloaded slots sequentially. Uses <code>m_drainCursor</code> round-robin + <code>m_reverseIndex</code> O(1) lookup.</p>
+    <p><strong>On-demand pool</strong> (<code>MAX_ONDEMAND_DL = 16</code>) — fires immediately for viewport tiles not yet in cache. Uses dedicated <code>m_onDemandQueue</code> vector — never competes with drain pool.</p>
+  </div>
+
+  <h3>Layer Folder Mapping</h3>
+  <table>
+    <tr><th>MapLayer</th><th>Folder</th><th>Zoom Range</th><th>Source</th></tr>
+    <tr><td>Street</td><td><code>tiles\osm\</code></td><td>Z7–Z15</td><td>OpenStreetMap</td></tr>
+    <tr><td>Satellite</td><td><code>tiles\sat\</code></td><td>Z7–Z11</td><td>— (future)</td></tr>
+    <tr><td>Aero</td><td><code>tiles\aero\</code></td><td>Z7–Z10</td><td>— (future)</td></tr>
+    <tr><td>Aviation</td><td><code>tiles\aip\</code></td><td>Z7–Z14</td><td>OpenAIP</td></tr>
+    <tr><td>Topo</td><td><code>tiles\topo\</code></td><td>Z7–Z14</td><td>Stadia Stamen Terrain</td></tr>
+  </table>
+
+  <!-- MAPVIEW -->
+  <h2 id="mapview">MapView.h / MapView.cpp</h2>
+  <span class="tag tag-cpp">C++</span>
+
+  <p>Main rendering window. Inherits <code>CWnd</code>. Double-buffered using an offscreen <code>CDC</code>/<code>CBitmap</code>. All drawing uses GDI+ <code>Graphics</code> object.</p>
+
+  <h3>Coordinate System</h3>
+  <div class="card card-blue">
+    <p>Centre lat/lon → fractional tile coordinates → pixel coordinates. All conversions go through <code>MapMath::LatLonToTileF()</code> (Mercator) and <code>TileFToPixel()</code>.</p>
+    <p>Zoom preserves the point under the cursor using fractional tile scaling before/after zoom change.</p>
+  </div>
+
+  <h3>Draw Functions</h3>
+  <table>
+    <tr><th>Function</th><th>Zoom Min</th><th>Description</th></tr>
+    <tr><td><code>DrawTiles()</code></td><td>Any</td><td>Two-pass: base layer then Aero/Aviation transparent overlay</td></tr>
+    <tr><td><code>DrawAirspace()</code></td><td>Z7</td><td>GeoJSON polygons, outline-only, type-filtered via <code>m_airspaceFilter</code></td></tr>
+    <tr><td><code>DrawAirways()</code></td><td>Z7</td><td>Corridor rendering (±5nm) at Z9+, viewport-culled by bbox</td></tr>
+    <tr><td><code>DrawNavaids()</code></td><td>Z7</td><td>VOR/VORDME hexagon, NDB double-circle, VOR rose at Z10+</td></tr>
+    <tr><td><code>DrawAirports()</code></td><td>Z7</td><td>Circle+cross symbol, ICAO label at Z8+</td></tr>
+    <tr><td><code>DrawRunwayCones()</code></td><td>Z9</td><td>10nm fan cones from each runway threshold, viewport-culled</td></tr>
+    <tr><td><code>DrawTerrain()</code></td><td>Z7</td><td>TAWS colour bands — 7 clearance levels from green to red</td></tr>
+    <tr><td><code>DrawFlightPlan()</code></td><td>Any</td><td>Bezier-curved route, waypoint dots and labels</td></tr>
+    <tr><td><code>DrawOverlayPanel()</code></td><td>Any</td><td>Left panel toggle buttons + airspace sub-panel</td></tr>
+  </table>
+
+  <h3>Overlay Flags</h3>
+  <pre><code><span class="kw">static constexpr</span> UINT OVL_AIRPORTS   = <span class="num">1 &lt;&lt; 0</span>;
+<span class="kw">static constexpr</span> UINT OVL_VORS       = <span class="num">1 &lt;&lt; 1</span>;
+<span class="kw">static constexpr</span> UINT OVL_NDBS       = <span class="num">1 &lt;&lt; 2</span>;
+<span class="kw">static constexpr</span> UINT OVL_AIRSPACE   = <span class="num">1 &lt;&lt; 3</span>;
+<span class="kw">static constexpr</span> UINT OVL_AIRWAYS    = <span class="num">1 &lt;&lt; 4</span>;
+<span class="kw">static constexpr</span> UINT OVL_TERRAIN    = <span class="num">1 &lt;&lt; 5</span>;
+<span class="kw">static constexpr</span> UINT OVL_FLIGHTPLAN = <span class="num">1 &lt;&lt; 6</span>;</code></pre>
+
+  <h3>Airspace Filter Flags</h3>
+  <pre><code><span class="kw">static constexpr</span> UINT AS_CTR    = <span class="num">1 &lt;&lt; 0</span>;  <span class="cm">// Control Zones</span>
+<span class="kw">static constexpr</span> UINT AS_ATZ    = <span class="num">1 &lt;&lt; 1</span>;  <span class="cm">// Aerodrome Traffic Zones</span>
+<span class="kw">static constexpr</span> UINT AS_MATZ   = <span class="num">1 &lt;&lt; 2</span>;  <span class="cm">// Military ATZ</span>
+<span class="kw">static constexpr</span> UINT AS_TMA    = <span class="num">1 &lt;&lt; 3</span>;  <span class="cm">// Terminal Manoeuvring Areas</span>
+<span class="kw">static constexpr</span> UINT AS_CTA    = <span class="num">1 &lt;&lt; 4</span>;  <span class="cm">// Control Areas</span>
+<span class="kw">static constexpr</span> UINT AS_RPD    = <span class="num">1 &lt;&lt; 5</span>;  <span class="cm">// Restricted / Prohibited / Danger</span>
+<span class="kw">static constexpr</span> UINT AS_TMZRMZ = <span class="num">1 &lt;&lt; 6</span>;  <span class="cm">// TMZ / RMZ</span>
+<span class="kw">static constexpr</span> UINT AS_OTHER  = <span class="num">1 &lt;&lt; 7</span>;  <span class="cm">// Glider / Wave / Other</span></code></pre>
+
+  <!-- AVIATIONDATA -->
+  <h2 id="aviationdata">AviationData.h / AviationData.cpp</h2>
+  <span class="tag tag-cpp">C++</span>
+
+  <p>Loads navaids, airports, and runways from CSV files. All loaded into memory at startup.</p>
+
+  <h3>Structs</h3>
+  <table>
+    <tr><th>Struct</th><th>Fields</th></tr>
+    <tr><td><code>Navaid</code></td><td>type (VOR/VORDME/NDB), ident, name, lat, lon, freq</td></tr>
+    <tr><td><code>Airport</code></td><td>icao, name, lat, lon, elevFt, runways[]</td></tr>
+    <tr><td><code>Runway</code></td><td>ident, hdg1, hdg2, lat1, lon1, lat2, lon2, lenFt, widFt</td></tr>
+  </table>
+
+  <h3>CSV Formats</h3>
+  <pre><code><span class="cm"># navaids.csv</span>
+type,ident,name,lat,lon,freq
+VORDME,DTY,DAVENTRY,52.1766,-1.0248,116.4
+
+<span class="cm"># airports.csv</span>
+icao,name,lat,lon,elev_ft
+EGBJ,GLOUCESTERSHIRE,51.8942,-2.1675,101
+
+<span class="cm"># runways.csv  (generated by extract_runways.py)</span>
+icao,ident,hdg1,hdg2,lat1,lon1,lat2,lon2,len_ft,width_ft
+EGBJ,04/22,44.1,224.1,51.8912,-2.1695,51.8972,-2.1572,4167,98</code></pre>
+
+  <!-- AIRSPACE -->
+  <h2 id="airspace">Airspace.h / Airspace.cpp</h2>
+  <span class="tag tag-cpp">C++</span>
+
+  <p>Loads OpenAIP GeoJSON airspace files. All <code>.geojson</code> files in the <code>airspace\</code> subdirectory are loaded automatically.</p>
+
+  <table>
+    <tr><th>Type</th><th>Description</th></tr>
+    <tr><td><code>AirspaceType</code></td><td>CTR, TMA, CTA, ATZ, MATZ, Restricted, Prohibited, Danger, TMZ, RMZ, Glider, Wave, Other</td></tr>
+    <tr><td><code>AirspaceLimit</code></td><td>value + unit (ft=1, FL=6) + datum (AGL=0, MSL=1, STD=2)</td></tr>
+    <tr><td><code>Airspace</code></td><td>name, cls, type, upper, lower, points (lon/lat pairs)</td></tr>
+  </table>
+
+  <div class="card card-amber">
+    <div class="card-title">Performance Note</div>
+    <p>2968 airspaces loaded. Each frame converts all visible boundary points to pixels. See performance section for caching recommendations.</p>
+  </div>
+
+  <!-- AIRWAYS -->
+  <h2 id="airways">Airways.h / Airways.cpp</h2>
+  <span class="tag tag-cpp">C++</span>
+
+  <p>Loads airways from GeoJSON (<code>airways.geojson</code>). Each airway has a pre-computed lat/lon bbox for fast viewport culling.</p>
+
+  <table>
+    <tr><th>Field</th><th>Description</th></tr>
+    <tr><td><code>name</code></td><td>Airway identifier (e.g. "L9", "UN57")</td></tr>
+    <tr><td><code>lowerFL / upperFL</code></td><td>Flight level bounds for label display</td></tr>
+    <tr><td><code>points</code></td><td>Vector of lon/lat pairs along the airway</td></tr>
+    <tr><td><code>latMin/Max, lonMin/Max</code></td><td>Pre-computed bbox — used for O(1) viewport cull</td></tr>
+  </table>
+
+  <p>At Z9+ airways render as ±5nm corridors with edge lines and dashed centreline. Labels show name + FL range at midpoint.</p>
+
+  <!-- TERRAIN -->
+  <h2 id="terrain">TerrainSampler.h / TerrainSampler.cpp</h2>
+  <span class="tag tag-cpp">C++</span>
+
+  <p>Loads a binary terrain grid from <code>WalesOxford_Terrain.bin</code>. Each cell is a lat/lon/elevM triple. Used for TAWS colour-band rendering.</p>
+
+  <h3>Binary File Format</h3>
+  <pre><code><span class="cm">// Header</span>
+magic   : uint32  = 0x54455252 (<span class="str">'TERR'</span>)
+version : uint32  = 1
+count   : uint32  = N
+
+<span class="cm">// Records (20 bytes each)</span>
+lat     : float64
+lon     : float64
+elevM   : float32</code></pre>
+
+  <h3>TAWS Clearance Bands</h3>
+  <table>
+    <tr><th>Clearance</th><th>Colour</th><th>Meaning</th></tr>
+    <tr><td>&lt; 0ft</td><td style="color:#ff0000">Bright Red</td><td>Below terrain</td></tr>
+    <tr><td>&lt; 100ft</td><td style="color:#ff3c00">Red-Orange</td><td>Imminent</td></tr>
+    <tr><td>&lt; 200ft</td><td style="color:#ff7800">Orange</td><td>Critical</td></tr>
+    <tr><td>&lt; 350ft</td><td style="color:#ffc800">Yellow-Orange</td><td>Warning</td></tr>
+    <tr><td>&lt; 500ft</td><td style="color:#dcdc00">Yellow</td><td>Caution</td></tr>
+    <tr><td>&lt; 700ft</td><td style="color:#a0dc14">Yellow-Green</td><td>Advisory</td></tr>
+    <tr><td>&lt; 1000ft</td><td style="color:#50c828">Green</td><td>Awareness</td></tr>
+  </table>
+
+  <!-- FLIGHTPLAN -->
+  <h2 id="flightplan">FlightPlan.h / FlightPlan.cpp</h2>
+  <span class="tag tag-cpp">C++</span>
+
+  <p>Flight plan route with waypoints. Each waypoint has ident, lat, lon. Route is rendered with Bezier-curved turns at waypoints (1nm radius at Z10+). Managed via <code>FlightPlanToolbar</code> which uses <code>ProcedureDb</code> for SID/STAR/approach lookup.</p>
+
+  <!-- DIALOG -->
+  <h2 id="dialog">MovingMapMFC2Dlg.h / .cpp</h2>
+  <span class="tag tag-cpp">C++</span>
+
+  <p>Main MFC dialog. Owns all data objects and the MapView. Handles toolbar show/hide on overlay toggle messages.</p>
+
+  <h3>Key Messages</h3>
+  <table>
+    <tr><th>Message</th><th>Direction</th><th>Purpose</th></tr>
+    <tr><td><code>WM_ALTITUDE_CHANGED</code></td><td>MapView → Dialog</td><td>Terrain toggle or slider move</td></tr>
+    <tr><td><code>WM_FLIGHTPLAN_CHANGED</code></td><td>MapView → Dialog</td><td>Flight plan overlay toggled</td></tr>
+    <tr><td><code>WM_USER+1</code></td><td>TileCache → MapView</td><td>Tile loaded — trigger repaint</td></tr>
+  </table>
+
+  <hr>
+
+  <!-- PYTHON TOOLS -->
+  <h2 id="py-osm">download_osm.py</h2>
+  <span class="tag tag-py">Python</span>
+
+  <p>Downloads OpenStreetMap standard tiles for offline use. Respects OSM tile usage policy with configurable delay.</p>
+
+  <pre><code><span class="cm"># Full UK Z7-Z11</span>
+python download_osm.py --out-dir <span class="str">"...\tiles\osm"</span> --zoom-min <span class="num">7</span> --zoom-max <span class="num">11</span>
+
+<span class="cm"># Wales/Oxford detail Z12-Z15</span>
+python download_osm.py --out-dir <span class="str">"...\tiles\osm"</span> \
+  --lat-min <span class="num">51.0</span> --lat-max <span class="num">53.5</span> --lon-min <span class="num">-5.5</span> --lon-max <span class="num">-1.0</span> \
+  --zoom-min <span class="num">12</span> --zoom-max <span class="num">15</span> --delay <span class="num">0.05</span></code></pre>
+
+  <table>
+    <tr><th>Argument</th><th>Default</th><th>Description</th></tr>
+    <tr><td><code>--out-dir</code></td><td><code>tiles\osm</code></td><td>Output root directory</td></tr>
+    <tr><td><code>--lat-min/max</code></td><td>48.5 / 62.0</td><td>Bounding box</td></tr>
+    <tr><td><code>--lon-min/max</code></td><td>-11.0 / 3.0</td><td>Bounding box</td></tr>
+    <tr><td><code>--zoom-min/max</code></td><td>4 / 10</td><td>Zoom range</td></tr>
+    <tr><td><code>--delay</code></td><td>0.1s</td><td>Per-request delay (OSM policy)</td></tr>
+    <tr><td><code>--force</code></td><td>false</td><td>Re-download existing tiles</td></tr>
+  </table>
+
+  <div class="card card-amber">
+    <div class="card-title">OSM Tile Usage Policy</div>
+    <p>OSM requires a valid User-Agent and rate limiting. Default 0.1s delay keeps requests within acceptable limits. See: <a href="https://operations.osmfoundation.org/policies/tiles/" target="_blank">operations.osmfoundation.org/policies/tiles/</a></p>
+  </div>
+
+  <h2 id="py-aip">download_openaip.py</h2>
+  <span class="tag tag-py">Python</span>
+
+  <p>Downloads OpenAIP aviation chart tiles. Requires a free API key from <a href="https://www.openaip.net" target="_blank">openaip.net</a>. Tiles are aviation-chart style overlays (transparent PNG) showing airspace, navaids, airports.</p>
+
+  <pre><code>python download_openaip.py --api-key <span class="str">YOUR_KEY</span> \
+  --out-dir <span class="str">"...\tiles\aip"</span> \
+  --lat-min <span class="num">51.0</span> --lat-max <span class="num">53.5</span> --lon-min <span class="num">-5.5</span> --lon-max <span class="num">-1.0</span> \
+  --zoom-min <span class="num">7</span> --zoom-max <span class="num">14</span></code></pre>
+
+  <div class="card card-blue">
+    <div class="card-title">Notes</div>
+    <p>OpenAIP max zoom is Z14. Tiles are transparent PNGs — rendered as overlay on top of Street base layer. Empty tiles (&lt;200 bytes) are written as zero-byte marker files to avoid re-requesting.</p>
+  </div>
+
+  <h2 id="py-stadia">download_stadia.py</h2>
+  <span class="tag tag-py">Python</span>
+
+  <p>Downloads Stadia Maps Stamen Terrain tiles. Clean topographic style — terrain shading, contours, major roads, rivers. No street-level clutter. Ideal as a VFR navigation base layer.</p>
+
+  <p>Requires a free API key from <a href="https://stadiamaps.com" target="_blank">stadiamaps.com</a>. Free tier: 200,000 requests/month.</p>
+
+  <pre><code>python download_stadia.py --api-key <span class="str">YOUR_KEY</span> \
+  --out-dir <span class="str">"...\tiles\topo"</span> \
+  --lat-min <span class="num">51.0</span> --lat-max <span class="num">53.5</span> --lon-min <span class="num">-5.5</span> --lon-max <span class="num">-1.0</span> \
+  --zoom-min <span class="num">7</span> --zoom-max <span class="num">14</span></code></pre>
+
+  <h2 id="py-terrain">download_terrain.py</h2>
+  <span class="tag tag-py">Python</span>
+
+  <p>Downloads SRTM elevation data via the OpenTopoData API and saves as a binary cache file. No API key required. Rate-limited to 1 request/second on the free tier.</p>
+
+  <pre><code><span class="cm"># Wales/Oxford at current 0.005° grid (~550m resolution)</span>
+python download_terrain.py \
+  --lat-min <span class="num">51.0</span> --lat-max <span class="num">53.5</span> \
+  --lon-min <span class="num">-5.5</span> --lon-max <span class="num">-1.0</span> \
+  --grid <span class="num">0.005</span> --output WalesOxford_Terrain.bin
+
+<span class="cm"># Higher resolution 0.003° (~330m) — ~4 hours</span>
+python download_terrain.py --grid <span class="num">0.003</span> --output WalesOxford_Terrain_330m.bin</code></pre>
+
+  <table>
+    <tr><th>Grid</th><th>Resolution</th><th>ETA</th><th>File Size</th></tr>
+    <tr><td>0.005°</td><td>~550m</td><td>~83 min</td><td>8.6 MB</td></tr>
+    <tr><td>0.004°</td><td>~440m</td><td>~129 min</td><td>13.4 MB</td></tr>
+    <tr><td>0.003°</td><td>~330m</td><td>~230 min</td><td>23.9 MB</td></tr>
+    <tr><td>0.002°</td><td>~220m</td><td>~516 min</td><td>53.7 MB</td></tr>
+  </table>
+
+  <div class="card card-blue">
+    <div class="card-title">Dataset</div>
+    <p>Uses <code>srtm90m</code> dataset via <a href="https://api.opentopodata.org" target="_blank">api.opentopodata.org</a>. SRTM (Shuttle Radar Topography Mission) provides ~90m native resolution globally. The grid parameter controls sampling density, not source resolution.</p>
+  </div>
+
+  <h2 id="py-runways">extract_runways.py</h2>
+  <span class="tag tag-py">Python</span>
+
+  <p>Extracts UK runway data from X-Plane 12's <code>apt.dat</code> file. Computes true headings and lengths from threshold lat/lon positions. Produces <code>runways.csv</code> for use by <code>AviationDb::LoadRunways()</code>.</p>
+
+  <pre><code>python extract_runways.py \
+  --apt <span class="str">"C:\X-Plane 12\Global Scenery\Global Airports\Earth nav data\apt.dat"</span> \
+  --out <span class="str">"...\x64\Debug\runways.csv"</span> \
+  --lat-min <span class="num">49.0</span> --lat-max <span class="num">61.0</span> --lon-min <span class="num">-9.0</span> --lon-max <span class="num">2.5</span></code></pre>
+
+  <div class="card card-green">
+    <div class="card-title">Output</div>
+    <p>~600 UK airports, ~1200 runways. Headings are computed from threshold positions (more accurate than X-Plane stored values for rendering purposes).</p>
+  </div>
+
+  <hr>
+
+  <!-- DATA SOURCES -->
+  <h2 id="data-tiles">Map Tile Sources</h2>
+  <span class="tag tag-web">Web</span>
+
+  <ul class="link-list">
+    <li>
+      <a href="https://tile.openstreetmap.org/{z}/{x}/{y}.png" target="_blank">OpenStreetMap — Standard</a>
+      <div class="link-desc">Free, no API key. XYZ tiles. Usage policy requires User-Agent + rate limiting. Subdomains: a/b/c.tile.openstreetmap.org</div>
+    </li>
+    <li>
+      <a href="https://www.openaip.net" target="_blank">OpenAIP — Aviation Chart Tiles</a>
+      <div class="link-desc">Free API key required. <code>https://{s}.api.tiles.openaip.net/api/data/openaip/{z}/{x}/{y}.png?apiKey=KEY</code> — Transparent overlay, Z7–Z14, aviation chart style.</div>
+    </li>
+    <li>
+      <a href="https://stadiamaps.com" target="_blank">Stadia Maps — Stamen Terrain</a>
+      <div class="link-desc">Free tier 200k/month. <code>https://tiles.stadiamaps.com/tiles/stamen_terrain/{z}/{x}/{y}.png?api_key=KEY</code> — Topographic, clean, no urban clutter. Best for VFR base layer.</div>
+    </li>
+  </ul>
+
+  <h2 id="data-aviation">Aviation Data Sources</h2>
+  <span class="tag tag-web">Web</span>
+
+  <ul class="link-list">
+    <li>
+      <a href="https://www.openaip.net" target="_blank">OpenAIP — Airspace GeoJSON</a>
+      <div class="link-desc">Free CC BY-NC 4.0. Download UK airspace as GeoJSON files. Place in <code>x64\Debug\airspace\</code> directory. Updated periodically.</div>
+    </li>
+    <li>
+      <a href="https://www.openaip.net" target="_blank">OpenAIP — Navaids / Airports CSV</a>
+      <div class="link-desc">Free. Export navaids and airports as CSV. Used for <code>navaids.csv</code> and <code>airports.csv</code>.</div>
+    </li>
+    <li>
+      <a href="https://developer.x-plane.com/docs/data-development-documentation/x-plane-dat-files/airport-data-apt-dat/" target="_blank">X-Plane apt.dat</a>
+      <div class="link-desc">X-Plane 12 global airport data. Record type 100 = land runway with threshold lat/lon and headings. Used by <code>extract_runways.py</code>.</div>
+    </li>
+    <li>
+      <a href="https://ourairports.com/data/" target="_blank">OurAirports.com — runways.csv</a>
+      <div class="link-desc">Alternative runway data source. Free CSV download with all global runway data including headings and threshold positions.</div>
+    </li>
+  </ul>
+
+  <h2 id="data-terrain">Terrain / SRTM</h2>
+  <span class="tag tag-web">Web</span>
+
+  <ul class="link-list">
+    <li>
+      <a href="https://api.opentopodata.org" target="_blank">OpenTopoData API</a>
+      <div class="link-desc">Free REST API for elevation queries. Supports SRTM90m, SRTM30m, ASTER, and others. 1 req/sec free tier. Batch up to 100 locations per request. Used by <code>download_terrain.py</code>.</div>
+    </li>
+    <li>
+      <a href="https://www2.jpl.nasa.gov/srtm/" target="_blank">NASA SRTM Data</a>
+      <div class="link-desc">Source DEM data. ~90m resolution globally, ~30m in some regions. GeoTIFF format. Can be processed with GDAL for direct sampling without API.</div>
+    </li>
+  </ul>
+
+  <h2 id="data-xplane">X-Plane Data</h2>
+  <span class="tag tag-web">Web</span>
+
+  <ul class="link-list">
+    <li>
+      <a href="https://developer.x-plane.com/docs/data-development-documentation/x-plane-dat-files/airport-data-apt-dat/" target="_blank">apt.dat Format Documentation</a>
+      <div class="link-desc">X-Plane airport data format. Record 100 = land runway. Fields include threshold lat/lon for both ends, displaced threshold, surface type, lighting. Path: <code>C:\X-Plane 12\Global Scenery\Global Airports\Earth nav data\apt.dat</code></div>
+    </li>
+    <li>
+      <a href="https://developer.x-plane.com/docs/data-development-documentation/x-plane-dat-files/cifp-procedures/" target="_blank">CIFP Procedures (procedures.json)</a>
+      <div class="link-desc">SID/STAR/approach procedure data. Extracted from X-Plane CIFP files, stored as <code>procedures.json</code> alongside the EXE. Used by <code>FlightPlanToolbar</code>.</div>
+    </li>
+  </ul>
+
+  <hr>
+
+  <!-- DATA FILES -->
+  <h2 id="datafiles">Runtime Data Files</h2>
+  <p>All files are placed in <code>C:\$imProjects\MovingMapMFC2\x64\Debug\</code> alongside the EXE.</p>
+
+  <div class="file-grid">
+    <div class="file-card">
+      <div class="fname">navaids.csv</div>
+      <div class="ftype">CSV · AviationDb</div>
+      <p>VOR, VORDME, NDB records. Columns: type, ident, name, lat, lon, freq. Source: OpenAIP export.</p>
+    </div>
+    <div class="file-card">
+      <div class="fname">airports.csv</div>
+      <div class="ftype">CSV · AviationDb</div>
+      <p>UK airport records. Columns: icao, name, lat, lon, elev_ft. Source: OpenAIP export.</p>
+    </div>
+    <div class="file-card">
+      <div class="fname">runways.csv</div>
+      <div class="ftype">CSV · AviationDb</div>
+      <p>Runway threshold data. Generated by <code>extract_runways.py</code> from X-Plane apt.dat. ~600 airports, ~1200 runways.</p>
+    </div>
+    <div class="file-card">
+      <div class="fname">airways.geojson</div>
+      <div class="ftype">GeoJSON · AirwayDb</div>
+      <p>UK airways with FL bounds. Source: OpenAIP or X-Plane earth_awy.dat conversion. 160 airways loaded.</p>
+    </div>
+    <div class="file-card">
+      <div class="fname">airspace\*.geojson</div>
+      <div class="ftype">GeoJSON · AirspaceDb</div>
+      <p>UK airspace polygons. Multiple files in <code>airspace\</code> subdirectory, all loaded automatically. 2968 airspaces. Source: OpenAIP.</p>
+    </div>
+    <div class="file-card">
+      <div class="fname">WalesOxford_Terrain.bin</div>
+      <div class="ftype">Binary · TerrainSampler</div>
+      <p>SRTM elevation grid. Magic 0x54455252. Header: magic+version+count (12 bytes). Records: lat(f64)+lon(f64)+elevM(f32) = 20 bytes each. 451,401 points at 0.005°.</p>
+    </div>
+    <div class="file-card">
+      <div class="fname">procedures.json</div>
+      <div class="ftype">JSON · ProcedureDb</div>
+      <p>SID/STAR/approach procedures. 196 airports. Extracted from X-Plane CIFP data. Used by FlightPlanToolbar dropdowns.</p>
+    </div>
+    <div class="file-card">
+      <div class="fname">tiles\osm\z\x\y.png</div>
+      <div class="ftype">PNG Tiles · TileCache</div>
+      <p>OpenStreetMap tiles. ~237k tiles loaded at startup. Z7–Z11 full UK, Z12–Z15 Wales/Oxford area only.</p>
+    </div>
+    <div class="file-card">
+      <div class="fname">tiles\aip\z\x\y.png</div>
+      <div class="ftype">PNG Tiles · TileCache</div>
+      <p>OpenAIP aviation overlay tiles. Transparent PNG. Z7–Z14, Wales/Oxford area. Rendered on top of Street base layer.</p>
+    </div>
+    <div class="file-card">
+      <div class="fname">tiles\topo\z\x\y.png</div>
+      <div class="ftype">PNG Tiles · TileCache</div>
+      <p>Stadia Stamen Terrain tiles. Full topographic base map. Z7–Z14, Wales/Oxford area. Clean VFR navigation style.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- PERFORMANCE -->
+  <h2 id="perf">Known Performance Bottlenecks</h2>
+
+  <div class="perf-item">
+    <div class="pi-title">Airspace — per-frame pixel conversion</div>
+    <p>2968 airspaces. Every frame, all boundary points are converted from lat/lon to pixels regardless of whether the airspace has moved on screen. With complex polygons this is expensive.</p>
+    <div class="pi-fix">Fix: Cache pixel point arrays per airspace. Invalidate on zoom or pan change only. Store a <code>m_zoomLastBuilt</code> + <code>m_centreLastBuilt</code> and rebuild only when changed.</div>
+  </div>
+
+  <div class="perf-item">
+    <div class="pi-title">Terrain — 451k points iterated every frame</div>
+    <p>All 451,401 terrain points are iterated every frame. Even with <code>IsOnScreen()</code> culling, the lat/lon→pixel conversion happens for all of them before the screen check.</p>
+    <div class="pi-fix">Fix: Pre-cull by lat/lon bounding box before converting to pixels. Compute viewport lat/lon bounds once per frame and skip points outside with 4 float comparisons instead of a full projection.</div>
+  </div>
+
+  <div class="perf-item">
+    <div class="pi-title">Airspace anyOn check — converts all points before culling</div>
+    <p>The <code>anyOn</code> check in <code>DrawAirspace</code> converts every boundary point to pixels and then checks if any are on-screen. For off-screen airspaces this wastes significant time.</p>
+    <div class="pi-fix">Fix: Add pre-computed <code>latMin/latMax/lonMin/lonMax</code> bbox to the <code>Airspace</code> struct (similar to <code>Airway</code>). Check bbox against viewport before converting any points.</div>
+  </div>
+
+  <div class="perf-item">
+    <div class="pi-title">Tile drain startup time ~60–90 seconds</div>
+    <p>237k tiles must be loaded from disk before the window appears. Loading is disk-bound, not CPU-bound.</p>
+    <div class="pi-fix">Fix: Use an SSD for the project directory. Consider a splash screen with progress bar during drain. Alternatively, reduce preload scope to the immediate operating area only.</div>
+  </div>
+
+  <div class="perf-item">
+    <div class="pi-title">GDI+ FillPolygon per airspace per frame</div>
+    <p>Even with fill alpha=0, GDI+ still processes the fill call. DrawPolygon for complex polygons with many points is also slow.</p>
+    <div class="pi-fix">Fix: For static overlays like airspace, render to a cached offscreen bitmap at each zoom level. Only re-render when airspace filter changes or zoom changes. Composite the cached bitmap each frame.</div>
+  </div>
+
+  <h2 id="perf-recs">Recommendations for Speeding Up</h2>
+
+  <div class="card card-green">
+    <div class="card-title">1. Add Airspace Bounding Box (High Impact, Low Effort)</div>
+    <p>Add <code>double latMin, latMax, lonMin, lonMax</code> to <code>Airspace</code> struct. Compute in <code>LoadAllGeoJSON</code>. Add viewport cull before point conversion in <code>DrawAirspace</code>. Estimated 60–70% reduction in airspace draw time.</p>
+  </div>
+
+  <div class="card card-green">
+    <div class="card-title">2. Terrain Lat/Lon Pre-Cull (High Impact, Low Effort)</div>
+    <p>In <code>DrawTerrain</code>, compute viewport lat/lon bounds once. Skip <code>LatLonToPixel</code> for points outside bounds. At Z10 only ~5% of terrain points are visible — currently 95% of projections are wasted.</p>
+  </div>
+
+  <div class="card card-amber">
+    <div class="card-title">3. Airspace Pixel Cache (Medium Impact, Medium Effort)</div>
+    <p>Cache <code>vector&lt;PointF&gt;</code> per airspace keyed by zoom level. Rebuild only when zoom changes. Pan changes require pixel offset but not full recomputation — translate cached points by the pan delta in pixels.</p>
+  </div>
+
+  <div class="card card-amber">
+    <div class="card-title">4. Terrain Resolution Upgrade (Quality, Long-Running)</div>
+    <p>Re-run <code>download_terrain.py</code> at 0.003° for 330m resolution. Better TAWS accuracy around hills. Run overnight — ~4 hours. Update <code>GRID_DEG</code> constant in <code>TerrainSampler.h</code> to match.</p>
+  </div>
+
+  <div class="card card-amber">
+    <div class="card-title">5. Tile Cache SSD Placement</div>
+    <p>Move <code>tiles\</code> directory to an NVMe SSD. Startup drain time should drop from ~90s to ~20–30s. Currently all 237k PNG files are loaded from whatever drive holds the project.</p>
+  </div>
+
+  <div class="card card-blue">
+    <div class="card-title">6. Extend UK Tile Coverage (Z12/Z13)</div>
+    <p>Currently Z12/Z13 only covers Wales/Oxford bbox. Run download for full UK:</p>
+    <pre style="margin:8px 0 0"><code>python download_osm.py --zoom-min 12 --zoom-max 13 --delay 0.1</code></pre>
+    <p style="margin-top:8px">~44k tiles at Z12, ~176k tiles at Z13 for full UK. Run overnight.</p>
+  </div>
+
+  <hr>
+
+  <!-- LAYER SYSTEM -->
+  <h2 id="layers">Map Layer System</h2>
+
+  <table>
+    <tr><th>Layer</th><th>Value</th><th>Base/Overlay</th><th>Button Label</th><th>Colour</th></tr>
+    <tr><td>Street</td><td>0</td><td>Base</td><td>Map</td><td style="color:var(--green)">■ Green</td></tr>
+    <tr><td>Satellite</td><td>1</td><td>Base</td><td>Sat</td><td style="color:#5080c0">■ Blue</td></tr>
+    <tr><td>Aero</td><td>2</td><td>Street + Overlay</td><td>Aero</td><td style="color:var(--amber)">■ Amber</td></tr>
+    <tr><td>Aviation</td><td>3</td><td>Street + Overlay</td><td>AIP</td><td style="color:var(--green)">■ Teal</td></tr>
+    <tr><td>Topo</td><td>4</td><td>Base</td><td>Topo</td><td style="color:#804020">■ Brown</td></tr>
+  </table>
+
+  <p>Layer cycle (button click): Map → Sat → Aero → Topo → AIP → Map</p>
+
+  <p>Aero and Aviation use a two-pass render: pass 1 draws the Street base, pass 2 draws the transparent overlay on top. All other layers render in a single pass.</p>
+
+  <h2 id="overlays">Overlay System</h2>
+
+  <p>Overlays are independent of the map layer. Any overlay can be shown on any layer. The overlay panel is always visible in the top-left corner.</p>
+
+  <p>When Airspace is enabled, a second sub-panel appears to the right of the main panel with per-type toggle buttons (CTR, ATZ, MATZ, TMA, CTA, R/P/D, TMZ/RMZ, Other). All types are on by default.</p>
+
+  <div class="card card-blue">
+    <div class="card-title">Recommended Low-Level Helicopter Setup</div>
+    <p>Layer: <strong>Topo</strong> (clean terrain, no street clutter)</p>
+    <p>Overlays: Airports ✓ · VOR/DME ✓ · NDB ✓ · Airspace ✓</p>
+    <p>Airspace filter: CTR ✓ · ATZ ✓ · MATZ ✓ · R/P/D ✓ · TMA ✓ — CTA ✗ · Other ✗</p>
+    <p>This mirrors a standard VFR 1:250,000 chart presentation suitable for low-level helicopter operations.</p>
+  </div>
+
+</main>
+
+<script>
+  // Highlight active nav item on scroll
+  const sections = document.querySelectorAll('[id]');
+  const navItems = document.querySelectorAll('.nav-item');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navItems.forEach(item => {
+          item.classList.remove('active');
+          if (item.getAttribute('href') === '#' + entry.target.id)
+            item.classList.add('active');
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
