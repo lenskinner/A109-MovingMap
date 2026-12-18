@@ -1,12 +1,12 @@
 .vs/
-Debug/
-Release/
-x64/Debug/*.exe
 x64/Release/
+x64/Debug/*.exe
+x64/Debug/*.pdb
+x64/Debug/*.obj
+x64/Debug/*.tlog/
 x64/Debug/tiles/
+MovingMapMFC2/x64/
 *.bin
 *.aps
-*.ncb
-*.opt
 *.user
 AIP Keys.txt
